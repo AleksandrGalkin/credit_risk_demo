@@ -1,9 +1,15 @@
 #_____загрузка, очистка и аналитика данных SBA_____
+import os
 import pandas as pd
 import streamlit as st
 
-DATA_FILE = "data/SBAnational.csv"   # путь относительно папки hw_1
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# DATA_FILE = "data/SBAnational.csv"   # путь относительно папки hw_1  #закоментил версию без сэмпл, это первая версия, без деплой сервиса, при выводе в деплой без чтения csv сервис не поднимется
+DATA_FILE = os.path.join(BASE_DIR, "data", "sba_sample.csv")
 DATA_URL = "https://www.kaggle.com/datasets/mirbektoktogaraev/should-this-loan-be-approved-or-denied"
+
+
+
 
 USECOLS = ["LoanNr_ChkDgt", "Name", "State", "Bank", "NAICS", "ApprovalFY", "Term",
            "NoEmp", "RevLineCr", "DisbursementGross", "ChgOffPrinGr", "GrAppv",
@@ -64,42 +70,71 @@ def _clean_chunk(ch, report):
 
 #_____загрузка и обработка ошибок_____
 
-@st.cache_data(ttl=3600, max_entries=2, show_spinner="Загрузка и очистка данных SBA…")
+# версия 1 без деплой приложения. закомментил! ниже версия 2
+# @st.cache_data(ttl=3600, max_entries=2, show_spinner="Загрузка и очистка данных SBA…")
+# def load_data(path_str):
+#     """Читает CSV порциями, чистит и формирует репрезентативную подвыборку."""
+#     report = {"Строк в файле": 0, "Некорректных денежных значений": 0,
+#               "Пропусков в MIS_Status": 0, "Удалено некорректных строк": 0,
+#               "Удалено дубликатов": 0}
+
+#     # Если файла нет — pandas бросит FileNotFoundError (поймает страница).
+#     # on_bad_lines="skip" — битые строки пропускаем, а не падаем.
+#     reader = pd.read_csv(path_str, encoding="latin-1", usecols=USECOLS,
+#                          chunksize=CHUNK_SIZE, on_bad_lines="skip")
+#     # ЕСЛИ СНОВА УПАДЁТ ПРИ ЧТЕНИИ — замените две строки выше на эти
+#     # (чистый Python-парсер: медленнее, но не может упасть на уровне C):
+#     # reader = pd.read_csv(path_str, encoding="latin-1", usecols=USECOLS,
+#     #                      engine="python", chunksize=CHUNK_SIZE, on_bad_lines="skip")
+
+#     parts = []
+#     for ch in reader:
+#         report["Строк в файле"] += len(ch)
+#         ch = _clean_chunk(ch, report)
+#         # Равномерная выборка внутри каждой порции:
+#         # распределение по годам, отраслям и банкам сохраняется
+#         parts.append(ch.sample(frac=SAMPLE_FRAC, random_state=RANDOM_STATE))
+
+#     df = pd.concat(parts, ignore_index=True)
+
+#     n1 = len(df)
+#     df = df.drop_duplicates(subset="LoanNr_ChkDgt")
+#     report["Удалено дубликатов"] = n1 - len(df)
+
+#     # Экономия памяти: повторяющиеся строки храним как категории
+#     for c in ["State", "Bank", "RevLineCr", "MIS_Status", "Industry"]:
+#         df[c] = df[c].astype("category")
+
+#     report["Строк в анализе"] = len(df)
+#     report["Память, МБ"] = round(df.memory_usage(deep=True).sum() / 1024 / 1024, 1)
+#     return df, report
+
+# версия 2 при деплой приложения
+@st.cache_data(ttl=3600, max_entries=2, show_spinner="Загрузка данных…")
 def load_data(path_str):
-    """Читает CSV порциями, чистит и формирует репрезентативную подвыборку."""
-    report = {"Строк в файле": 0, "Некорректных денежных значений": 0,
-              "Пропусков в MIS_Status": 0, "Удалено некорректных строк": 0,
-              "Удалено дубликатов": 0}
+    """Читает подготовленную подвыборку и проверяет её пригодность."""
+    df = pd.read_csv(path_str)
+    report = {"Строк в файле": len(df)}
 
-    # Если файла нет — pandas бросит FileNotFoundError (поймает страница).
-    # on_bad_lines="skip" — битые строки пропускаем, а не падаем.
-    reader = pd.read_csv(path_str, encoding="latin-1", usecols=USECOLS,
-                         chunksize=CHUNK_SIZE, on_bad_lines="skip")
-    # ЕСЛИ СНОВА УПАДЁТ ПРИ ЧТЕНИИ — замените две строки выше на эти
-    # (чистый Python-парсер: медленнее, но не может упасть на уровне C):
-    # reader = pd.read_csv(path_str, encoding="latin-1", usecols=USECOLS,
-    #                      engine="python", chunksize=CHUNK_SIZE, on_bad_lines="skip")
+    need = {"Name", "Bank", "NAICS", "Year", "GrAppv",
+            "DisbursementGross", "MIS_Status", "LoanNr_ChkDgt"}
+    if need - set(df.columns):
+        raise ValueError(f"В файле нет столбцов: {sorted(need - set(df.columns))}")
 
-    parts = []
-    for ch in reader:
-        report["Строк в файле"] += len(ch)
-        ch = _clean_chunk(ch, report)
-        # Равномерная выборка внутри каждой порции:
-        # распределение по годам, отраслям и банкам сохраняется
-        parts.append(ch.sample(frac=SAMPLE_FRAC, random_state=RANDOM_STATE))
-
-    df = pd.concat(parts, ignore_index=True)
+    n0 = len(df)
+    df = df.dropna(subset=["Year", "DisbursementGross", "Name"])
+    report["Удалено строк с пропусками"] = n0 - len(df)
 
     n1 = len(df)
     df = df.drop_duplicates(subset="LoanNr_ChkDgt")
     report["Удалено дубликатов"] = n1 - len(df)
 
-    # Экономия памяти: повторяющиеся строки храним как категории
+    df["Year"] = df["Year"].astype(int)
     for c in ["State", "Bank", "RevLineCr", "MIS_Status", "Industry"]:
         df[c] = df[c].astype("category")
 
     report["Строк в анализе"] = len(df)
-    report["Память, МБ"] = round(df.memory_usage(deep=True).sum() / 1024 / 1024, 1)
+    report["Память, МБ"] = round(float(df.memory_usage(deep=True).sum() / 1024 / 1024), 1)
     return df, report
 
 
