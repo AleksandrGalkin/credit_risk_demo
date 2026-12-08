@@ -1,0 +1,21 @@
+# Папки виртуального окружения
+venv/
+.venv/
+
+# Кэш и системные данные
+__pycache__/
+*.py[cod]
+.DS_Store
+.streamlit/secrets.toml
+
+# Данные и датасет
+data/*.csv
+*.csv
+*.pdf
+*.xlsx
+
+# Токены, ключи, секреты
+.env
+
+# Служебное vscode
+.vscode/
