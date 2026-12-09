@@ -45,7 +45,7 @@ b["Н6, %"] = b["exposure"] / capital * 100
 b["Превышение"] = b["Н6, %"] > s.limit
 
 st.subheader("Крупнейшие заёмщики и риск на одного заёмщика")
-st.caption(f"Н6 = экспозиция заёмщика / капитал банка ({s.capital:,.0f} млн $) × 100%. "
+st.caption(f"Н6 = exposure заёмщика / капитал банка ({s.capital:,.0f} млн $) × 100%. "
            f"Порог: {s.limit:.1f}%")
 viol = int(b["Превышение"].sum())
 if viol:
@@ -67,7 +67,7 @@ st.dataframe(
 
 # _____динамичные графики Plotl_____
 st.plotly_chart(px.bar(b.head(15), x="Name", y="exposure", color="Превышение",
-                       title="Топ-15 заёмщиков по объёму экспозиции",
+                       title="Топ-15 заёмщиков по объёму Exposure",
                        labels={"Name": "Заёмщик", "exposure": "Exposure, $"}))
 
 c1, c2 = st.columns(2)
