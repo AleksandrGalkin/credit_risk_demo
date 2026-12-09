@@ -24,8 +24,8 @@ res = build_analytics(DATA_FILE, s.years, tuple(s.states), tuple(s.industries),
                       s.bank, s.status, s.revolving, s.top_n)
 y = res["years"].copy()
 
-if len(y) < 3:
-    st.warning("В выборке меньше трёх лет — расширьте диапазон годов в фильтрах.")
+if len(y) < 1:
+    st.warning("Нет данных для выбранного диапазона — расширьте фильтры.")
     st.stop()
 
 metric = st.radio("Показатель спроса", ["Количество кредитов", "Объём выдач, $"],

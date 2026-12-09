@@ -50,7 +50,7 @@ def _clean_chunk(ch, report):
 
     # обработка пропусков и некорректных строк
     report["Пропусков в MIS_Status"] += int(ch["MIS_Status"].isna().sum())
-    ch["MIS_Status"] = ch["MIS_Status"].fillna("UNKNOWN").astype(str).str.strip().str.upper()
+    ch["MIS_Status"] = ch["MIS_Status"].fillna("UNKNOWN").astype(str).str.replace(r"\s+", "", regex=True).str.upper()
     n0 = len(ch)
     ch = ch.dropna(subset=["Year", "DisbursementGross", "Name"])
     ch = ch[(ch["Year"] >= 1980) & (ch["Year"] <= 2020)].copy()
@@ -120,6 +120,9 @@ def load_data(path_str):
             "DisbursementGross", "MIS_Status", "LoanNr_ChkDgt"}
     if need - set(df.columns):
         raise ValueError(f"В файле нет столбцов: {sorted(need - set(df.columns))}")
+
+    # "P I F" -> "PIF": убираем внутренние пробелы в статусе иначе виджет не работает (считаю это ошибка качества данных)
+    df["MIS_Status"] = df["MIS_Status"].astype(str).str.replace(r"\s+", "", regex=True).str.upper()
 
     n0 = len(df)
     df = df.dropna(subset=["Year", "DisbursementGross", "Name"])
