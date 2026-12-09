@@ -34,7 +34,7 @@ if k["loans"] == 0:
 
 c = st.columns(4)
 c[0].metric("Объём портфеля", f"{k['exposure'] / 1e9:.2f} млрд $")
-c[1].metric("Заёмщиков", f"{int(k['borrowers']):,}")
+c[1].metric("Заёмщиков", f"{int(k['borrowers'])}")
 c[2].metric("Доля дефолтов", f"{k['default_rate']:.2f} %")
 c[3].metric("HHI по заёмщикам", f"{k['hhi_borrowers']:.0f}")
 
