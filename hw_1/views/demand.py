@@ -67,7 +67,7 @@ with c2:
                            orientation="h", title="Топ-10 банков-кредиторов",
                            labels={"exposure": "Exposure, $", "Bank": "Банк"}))
 
-st.subheader("Погодовая таблица")
+st.subheader("Объем Exposure, количество кредитов, в разрезе года ")
 st.dataframe(y.rename(columns={"Year": "Год", "loans": "Кредитов", "exposure": "Объём (Exposure), $",
                                "defaults": "Дефолтов", "losses": "Списано, $",
                                "MA3": "СС-3"}), hide_index=True)
