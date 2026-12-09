@@ -65,9 +65,9 @@ with c1:
 with c2:
     st.plotly_chart(px.bar(res["banks"].head(10), x="exposure", y="Bank",
                            orientation="h", title="Топ-10 банков-кредиторов",
-                           labels={"exposure": "Экспозиция, $", "Bank": "Банк"}))
+                           labels={"exposure": "Exposure, $", "Bank": "Банк"}))
 
 st.subheader("Погодовая таблица")
-st.dataframe(y.rename(columns={"Year": "Год", "loans": "Кредитов", "exposure": "Объём, $",
+st.dataframe(y.rename(columns={"Year": "Год", "loans": "Кредитов", "exposure": "Объём (Exposure), $",
                                "defaults": "Дефолтов", "losses": "Списано, $",
                                "MA3": "СС-3"}), hide_index=True)

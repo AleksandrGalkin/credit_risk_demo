@@ -6,7 +6,7 @@ import streamlit as st
 
 from core import DATA_FILE, build_analytics, load_data, sidebar_filters
 
-st.title("✏️ Редактор значений по заёмщикам")
+st.title("✏️ Редактор Exposure заёмщика")
 st.caption("Скорректируйте сумму требований (например, добавьте внебалансовые "
            "обязательства) и пересчитайте Н6.")
 
@@ -35,13 +35,13 @@ edited = st.data_editor(
         "loans": st.column_config.NumberColumn("Кредитов", disabled=True),
         "defaults": st.column_config.NumberColumn("Дефолтов", disabled=True),
         "exposure": st.column_config.NumberColumn(
-            "Экспозиция, $", min_value=0.0, step=1000.0, format="%.2f",
+            "Exposure, $", min_value=0.0, step=1000.0, format="%.2f",
             help="Единственное редактируемое поле"),
     })
 
 c1, c2 = st.columns(2)
 with c1:
-    if st.button("💾 Сохранить корректировки"):
+    if st.button("💾 Сохранить корректировки Exposure"):
         s.edited = edited.copy()
         s.saved_at = datetime.now().strftime("%d.%m.%Y %H:%M:%S")
         st.success("Сохранено в session_state")

@@ -56,19 +56,19 @@ else:
 st.dataframe(
     b[["Name", "loans", "exposure", "share", "Н6, %", "Превышение"]].rename(
         columns={"Name": "Заёмщик", "loans": "Кредитов",
-                 "exposure": "Экспозиция, $", "share": "Доля в портфеле, %"}),
+                 "exposure": "Exposure, $", "share": "Доля в портфеле, %"}),
     column_config={
         "Н6, %": st.column_config.ProgressColumn(
             "Н6, %", min_value=0.0, max_value=float(max(50.0, b["Н6, %"].max())),
             format="%.2f"),
-        "Экспозиция, $": st.column_config.NumberColumn(format="compact"),
+        "Exposure , $": st.column_config.NumberColumn(format="compact"),
     },
     hide_index=True)
 
 # _____динамичные графики Plotl_____
 st.plotly_chart(px.bar(b.head(15), x="Name", y="exposure", color="Превышение",
                        title="Топ-15 заёмщиков по объёму экспозиции",
-                       labels={"Name": "Заёмщик", "exposure": "Экспозиция, $"}))
+                       labels={"Name": "Заёмщик", "exposure": "Exposure, $"}))
 
 c1, c2 = st.columns(2)
 with c1:
